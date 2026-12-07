@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ઈબુક સ્ટુડિયો</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Poppins:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Libre+Baskerville:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,700&family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Serif+Gujarati:wght@400;600;700&family=Dancing+Script:wght@600&display=swap">
+<style>
+/* Layout: a calm four-step workbench; the book pages are the only decorated objects */
+:root{--bg:#eef1f6;--surface:#ffffff;--ink:#16202e;--muted:#566377;--line:#d7dde8;--accent:#1d4ed8;--on-accent:#ffffff;--soft:#e8eefc;--warn:#b42318;--ok:#0f7a4d;
+--ui:'Inter','Noto Sans Gujarati',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e131b;--surface:#161d28;--ink:#e8edf4;--muted:#9aa7b9;--line:#2a3445;--accent:#8aa8ff;--on-accent:#0b1220;--soft:#1d2840;--warn:#ff8a7a;--ok:#5fd6a0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e131b;--surface:#161d28;--ink:#e8edf4;--muted:#9aa7b9;--line:#2a3445;--accent:#8aa8ff;--on-accent:#0b1220;--soft:#1d2840;--warn:#ff8a7a;--ok:#5fd6a0;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}
+.shell{position:relative;z-index:1;background:var(--bg);min-height:100vh}
+.wrap{max-width:920px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{padding-block:12px 4px}
+header.top h1{font-size:clamp(26px,5vw,36px);line-height:1.2;margin:0 0 6px;font-weight:800;text-wrap:balance}
+header.top p{margin:0;color:var(--muted);max-width:60ch}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;margin-block:16px;min-width:0}
+.step.locked{opacity:.45;pointer-events:none}
+.step h2{display:flex;gap:12px;align-items:center;margin:0 0 4px;font-size:20px;line-height:1.3}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-size:14px;font-weight:700}
+.hint{margin:0 0 14px;color:var(--muted);font-size:14px}
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:26px 16px;border:2px dashed var(--line);border-radius:12px;cursor:pointer;background:var(--bg)}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--soft)}
+.drop b{font-size:16px}.drop span{color:var(--muted);font-size:13px}
+.drop input{display:none}
+.flist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.flist li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 12px;border:1px solid var(--line);border-radius:10px;min-width:0}
+.flist .fn{min-width:0;overflow-wrap:anywhere}
+.flist small{color:var(--muted);display:block}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--accent);margin-right:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fld.full{grid-column:1/-1}
+.fld label{font-weight:600;font-size:14px}
+input[type=text],textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:92px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible,.drop:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.coverrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.coverprev{width:84px;height:119px;border:1px solid var(--line);border-radius:6px;object-fit:cover;background:var(--bg)}
+.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 18px;cursor:pointer;background:var(--accent);color:var(--on-accent)}
+.btn.sec{background:var(--soft);color:var(--accent)}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500;padding:6px 12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.msg{margin-top:10px;font-size:14px;min-height:20px}.msg.err{color:var(--warn)}.msg.ok{color:var(--ok)}
+.cnav{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap}
+.car{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;min-width:0}
+.opt{flex:0 0 auto;width:250px;scroll-snap-align:start;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.opt.sel{border-color:var(--accent);background:var(--soft)}
+.opt .nm{font-weight:700}
+.opt .ds{font-size:12.5px;color:var(--muted);margin-top:-6px}
+.thumb{width:228px;height:322px;overflow:hidden;position:relative;border:1px solid var(--line);background:#fff}
+.thumb .sc{position:absolute;left:0;top:0;width:794px;height:1123px;transform:scale(.287);transform-origin:0 0}
+.thumbs{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;min-width:0}
+.thumbs img{height:200px;width:auto;flex:none;border:1px solid var(--line);cursor:zoom-in;background:#fff}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(8,12,20,.82);display:none;align-items:center;justify-content:center;padding:20px;flex-direction:column;gap:14px;color:#fff;text-align:center}
+.ov.show{display:flex}
+.bar{width:min(360px,80vw);height:10px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#7ea2ff;transition:width .2s}
+.ov img{max-height:86vh;max-width:94vw;background:#fff}
+.byline{text-align:center;margin-top:26px;font-family:'Dancing Script',cursive;font-size:22px;color:var(--muted)}
+#stage{position:absolute;left:0;top:0;width:794px;z-index:0;pointer-events:none}
+</style>
+<style>html{color-scheme:light dark}body{margin:0}</style>
+<style>
+/* Book pages: A4 at 794x1123 px. Each .stN class sets tokens for one of 10 looks. */
+.page{width:794px;height:1123px;position:relative;overflow:hidden;background:var(--paper);color:var(--ink);font-family:var(--bf);flex:none}
+.page .body{position:absolute;left:68px;right:68px;top:78px;height:926px;overflow:hidden;font-size:15px;line-height:1.7}
+.page .foot{position:absolute;left:68px;right:68px;bottom:30px;display:flex;justify-content:space-between;align-items:center;color:var(--accent);z-index:3}
+.page .by{font-family:'Dancing Script',cursive;font-weight:600;font-size:22px;line-height:1.2}
+.page .pn{font-family:Inter,sans-serif;font-size:13px;color:var(--ink);opacity:.7}
+.page .body h1{font-family:var(--hf);font-size:30px;line-height:1.3;margin:0 0 14px;color:var(--h);font-weight:700}
+.page .body h2{font-family:var(--hf);font-size:23px;line-height:1.3;margin:16px 0 10px;color:var(--h);font-weight:700}
+.page .body h3,.page .body h4{font-family:var(--hf);font-size:18px;line-height:1.35;margin:12px 0 8px;color:var(--h);font-weight:700}
+.page .body p{margin:0 0 10px;overflow-wrap:anywhere}
+.page .body ul,.page .body ol{margin:0 0 10px;padding-left:24px}
+.page .body img{max-width:100%;max-height:520px;display:block;margin:8px 0}
+.page .body table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0 14px;line-height:1.45}
+.page .body table.wide{font-size:11px}
+.page .body th,.page .body td{padding:7px 9px;border:1px solid var(--rule);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.page .body th{background:var(--thbg);color:var(--think);font-weight:700}
+.page .body tbody tr:nth-child(even) td{background:var(--zebra)}
+.page.cover img{width:794px;height:1123px;display:block}
+.page.cover.nophoto{display:flex;flex-direction:column;justify-content:center;padding:90px}
+.page.cover.nophoto h1{font-family:var(--hf);font-size:58px;line-height:1.2;margin:0;color:var(--h)}
+.page.cover.nophoto p{font-size:22px;margin:18px 0 0;color:var(--accent)}
+.page.info .ibody{position:absolute;left:84px;right:84px;top:120px}
+.page.info .ihead{font-family:var(--hf);font-size:20px;color:var(--accent);margin-bottom:10px}
+.page.info .irow{padding:24px 0;border-bottom:1px solid var(--rule)}
+.page.info .ilabel{font-size:15px;color:var(--accent);font-weight:700;font-family:Inter,'Noto Sans Gujarati',sans-serif}
+.page.info .ival{margin-top:8px;font-family:var(--hf);font-size:25px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}
+.page.info .irow.t .ival{font-size:42px;line-height:1.25;color:var(--h);font-weight:700}
+.page.info .irow.a .ival{font-size:19px;font-family:var(--bf);line-height:1.7}
+.page.blank{background:#fff}
+/* 1 Classic Navy */
+.st1{--paper:#fdfcf9;--ink:#1c2433;--h:#12306b;--accent:#12306b;--rule:#c9cfdb;--thbg:#12306b;--think:#fff;--zebra:#f1f3f9;--hf:'Libre Baskerville','Noto Serif Gujarati',serif;--bf:'Noto Serif Gujarati','Libre Baskerville',serif}
+.st1::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:#12306b}
+.st1 .body h1{border-bottom:2px solid #12306b;padding-bottom:8px}
+/* 2 Modern Ink */
+.st2{--paper:#fff;--ink:#16171a;--h:#000;--accent:#e11d48;--rule:#dcdde1;--thbg:#16171a;--think:#fff;--zebra:#f5f5f7;--hf:Inter,'Noto Sans Gujarati',sans-serif;--bf:Inter,'Noto Sans Gujarati',sans-serif}
+.st2 .body h1{border-left:9px solid #e11d48;padding-left:14px;font-weight:800;font-size:32px}
+.st2 .body h2{font-weight:800}
+/* 3 Royal Maroon */
+.st3{--paper:#fffdfb;--ink:#2b1a1a;--h:#7a1f2b;--accent:#9a6b00;--rule:#e2c9a4;--thbg:#7a1f2b;--think:#fff;--zebra:#fbf3ea;--hf:'Playfair Display','Noto Serif Gujarati',serif;--bf:'Noto Serif Gujarati',serif}
+.st3::after{content:"";position:absolute;inset:22px;border:4px double #7a1f2b;pointer-events:none}
+.st3 .body{left:78px;right:78px}
+.st3 .body h1{text-align:center;border-bottom:1px solid #b8860b;padding-bottom:10px}
+/* 4 Ocean Teal */
+.st4{--paper:#f6fcfc;--ink:#12303a;--h:#0b7285;--accent:#0b7285;--rule:#b8e2e8;--thbg:#0b7285;--think:#fff;--zebra:#e6f6f8;--hf:Poppins,'Noto Sans Gujarati',sans-serif;--bf:'Noto Sans Gujarati',Poppins,sans-serif}
+.st4::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:linear-gradient(90deg,#0b7285,#66d9e8)}
+.st4 .body h2{border-bottom:3px solid #99e9f2;padding-bottom:4px;display:inline-block}
+/* 5 Sunrise Saffron */
+.st5{--paper:#fffdf8;--ink:#3a2a14;--h:#c2410c;--accent:#c2410c;--rule:#f5cfa6;--thbg:#ea580c;--think:#fff;--zebra:#fff3e3;--hf:Poppins,'Noto Sans Gujarati',sans-serif;--bf:'Noto Sans Gujarati',Poppins,sans-serif}
+.st5 .body h1{background:#ffedd5;padding:10px 18px;border-radius:12px}
+.st5::before{content:"";position:absolute;right:-90px;top:-90px;width:230px;height:230px;border-radius:50%;background:#fed7aa}
+/* 6 Forest Green */
+.st6{--paper:#fbfdf9;--ink:#1d2a1d;--h:#1f5f3a;--accent:#2f7d4f;--rule:#c3dcc9;--thbg:#1f5f3a;--think:#fff;--zebra:#eff6ee;--hf:'Libre Baskerville','Noto Serif Gujarati',serif;--bf:'Noto Sans Gujarati',Inter,sans-serif}
+.st6::before{content:"";position:absolute;left:0;top:0;bottom:0;width:28px;background:#1f5f3a}
+.st6 .body{left:80px}.st6 .foot{left:80px}
+.st6 .body h1{font-size:26px;text-transform:uppercase;letter-spacing:.04em}
+/* 7 Midnight Dark */
+.st7{--paper:#12161f;--ink:#dbe3ee;--h:#7dd3fc;--accent:#38bdf8;--rule:#2b3445;--thbg:#1e2a3d;--think:#7dd3fc;--zebra:#181e2a;--hf:Poppins,'Noto Sans Gujarati',sans-serif;--bf:'Noto Sans Gujarati',Inter,sans-serif}
+.st7::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 100% 0,rgba(56,189,248,.22),transparent 55%)}
+.st7 .pn{color:#dbe3ee}
+/* 8 Minimal Mono */
+.st8{--paper:#fff;--ink:#222;--h:#000;--accent:#444;--rule:#bbb;--thbg:#efefef;--think:#000;--zebra:#fafafa;--hf:'IBM Plex Mono','Noto Sans Gujarati',monospace;--bf:Inter,'Noto Sans Gujarati',sans-serif}
+.st8 .body h1::before{content:"# "}.st8 .body h2::before{content:"## "}
+.st8 .body th,.st8 .body td{border-style:dashed}
+/* 9 Rose Elegant */
+.st9{--paper:#fffafb;--ink:#3b2230;--h:#9d174d;--accent:#be185d;--rule:#f3c4d6;--thbg:#fbcfe8;--think:#831843;--zebra:#fff0f5;--hf:'Cormorant Garamond','Noto Serif Gujarati',serif;--bf:'Cormorant Garamond','Noto Serif Gujarati',serif}
+.st9 .body{font-size:17.5px}
+.st9 .body h1{font-size:40px;font-style:italic}.st9 .body h2{font-size:29px;font-style:italic}
+.st9::before{content:"";position:absolute;left:30px;top:30px;width:70px;height:70px;border-top:3px solid #be185d;border-left:3px solid #be185d}
+.st9::after{content:"";position:absolute;right:30px;bottom:30px;width:70px;height:70px;border-bottom:3px solid #be185d;border-right:3px solid #be185d}
+/* 10 Blueprint */
+.st10{--paper:#e9f1fb;--ink:#0b2545;--h:#0b2545;--accent:#1d4ed8;--rule:#1d4ed8;--thbg:#1d4ed8;--think:#fff;--zebra:rgba(255,255,255,.6);--hf:'IBM Plex Mono','Noto Sans Gujarati',monospace;--bf:Inter,'Noto Sans Gujarati',sans-serif;background-image:linear-gradient(rgba(29,78,216,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(29,78,216,.13) 1px,transparent 1px);background-size:28px 28px}
+.st10 .body h1{border:2px solid #1d4ed8;background:#fff;padding:8px 14px;font-size:26px}
+.st10 .body th,.st10 .body td{border-width:1.5px}
+</style>
+</head>
+<body>
+<div id="stage" aria-hidden="true"></div>
+<div class="shell"><div class="wrap">
+<header class="top">
+<h1>ઈબુક સ્ટુડિયો</h1>
+<p>Word અને Excel ફાઈલ મૂકો, કવર પેજની માહિતી ભરો, 10 માંથી મનગમતી સ્ટાઇલ પસંદ કરો અને પુસ્તક PDF ડાઉનલોડ કરો.</p>
+</header>
+
+<section class="step" id="s1">
+<h2><span class="num">1</span>ફાઈલ અપલોડ કરો</h2>
+<p class="hint">Word (.docx) અને Excel (.xlsx, .xls, .csv). એક સાથે ઘણી ફાઈલ ચાલશે. લખાણ, ટેબલ અને ફોટા જેમ છે તેમ રહેશે, કંઈ કપાશે નહીં.</p>
+<label class="drop" id="drop"><b>ફાઈલ પસંદ કરો અથવા અહીં ખેંચીને મૂકો</b><span>.docx · .xlsx · .xls · .csv</span>
+<input type="file" id="fin" multiple accept=".docx,.xlsx,.xls,.csv"></label>
+<ul class="flist" id="flist"></ul>
+<div class="msg" id="m1"></div>
+</section>
+
+<section class="step locked" id="s2">
+<h2><span class="num">2</span>કવર પેજની માહિતી</h2>
+<p class="hint">આ માહિતી કવર ફોટા પછીના પેજ પર આવશે. તેની પાછળ એક કોરું પેજ રહેશે, જેથી પ્રિન્ટમાં પાછળનું લખાણ દેખાય નહીં.</p>
+<div class="grid2">
+<div class="fld"><label for="f-title">શીર્ષક (Title)</label><input type="text" id="f-title" placeholder="પુસ્તકનું નામ"></div>
+<div class="fld"><label for="f-writer">લેખક (Writer)</label><input type="text" id="f-writer" placeholder="લેખકનું નામ"></div>
+<div class="fld"><label for="f-guide">માર્ગદર્શક (Guide)</label><input type="text" id="f-guide" placeholder="માર્ગદર્શકનું નામ"></div>
+<div class="fld"><label for="f-aim">ઉદ્દેશ (Aim)</label><input type="text" id="f-aim" placeholder="આ પુસ્તકનો હેતુ"></div>
+<div class="fld full"><label for="f-cover">કવર પેજનો ફોટો</label>
+<div class="coverrow"><input type="file" id="f-cover" accept="image/*"><img class="coverprev" id="cprev" alt="કવર ફોટો" hidden></div>
+<span class="hint" style="margin:0">ફોટો ન મૂકો તો શીર્ષક સાથેનું સાદું કવર બનશે.</span></div>
+</div>
+</section>
+
+<section class="step locked" id="s3">
+<h2><span class="num">3</span>સ્ટાઇલ જુઓ અને પસંદ કરો</h2>
+<p class="hint">તમારી જ માહિતી 10 અલગ સ્ટાઇલમાં દેખાય છે. બટનથી આગળ પાછળ જુઓ, ગમે તે સ્ટાઇલ પસંદ કરો.</p>
+<div class="cnav"><div class="msg" id="m3" style="margin:0">સ્ટાઇલ તૈયાર થાય છે...</div>
+<div><button class="btn sec" id="prev" type="button">પાછળ</button> <button class="btn sec" id="next" type="button">આગળ</button></div></div>
+<div class="car" id="car"></div>
+</section>
+
+<section class="step locked" id="s4">
+<h2><span class="num">4</span>PDF બુક બનાવો</h2>
+<p class="hint">ક્રમ: કવર ફોટો, માહિતી પેજ, કોરું પેજ, પછી તમારી સામગ્રી. દરેક પેજ નીચે "by Ravi M Pandya" લખેલું રહેશે.</p>
+<button class="btn" id="mk" type="button">PDF બનાવો</button>
+<div class="msg" id="m4"></div>
+<div id="result" hidden>
+<p class="hint" style="margin-top:14px">ડાઉનલોડ કરતાં પહેલાં બધા પેજ તપાસો. મોટું જોવા ફોટા પર ક્લિક કરો.</p>
+<div class="thumbs" id="thumbs"></div>
+<button class="btn" id="dl" type="button">PDF ડાઉનલોડ કરો</button>
+</div>
+</section>
+<div class="byline">by Ravi M Pandya</div>
+</div></div>
+<div class="ov" id="ov"><div id="ovt">તૈયાર થાય છે...</div><div class="bar"><i id="ovb"></i></div></div>
+<div class="ov" id="lb"><img id="lbi" alt="પેજ"><button class="btn sec" id="lbx" type="button">બંધ કરો</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const S={files:[],cover:null,style:0,blob:null};
+const STYLES=[
+['ક્લાસિક નેવી','સરકારી ગ્રંથ જેવી ગંભીર સીધી શૈલી'],['મોડર્ન ઇંક','કાળા અક્ષર, લાલ ઉચ્ચાર, આધુનિક'],
+['રોયલ મરૂન','બેવડી ફ્રેમ, સોનેરી રેખા'],['ઓશન ટીલ','સમુદ્રી રંગ, ઉપર પટ્ટી'],
+['સનરાઇઝ કેસરી','ગરમ કેસરી, ગોળ હેડિંગ'],['ફોરેસ્ટ ગ્રીન','ડાબી બાજુ લીલો પટ્ટો'],
+['મિડનાઇટ ડાર્ક','ઘેરું પેજ, ચમકતા અક્ષર'],['મિનિમલ મોનો','સાદું, ટાઈપરાઈટર હેડિંગ'],
+['રોઝ એલિગન્ટ','ગુલાબી, ખૂણાની સજાવટ'],['બ્લુપ્રિન્ટ','ગ્રાફ પેપર જેવી ભાત']];
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function clean(html){
+ const d=new DOMParser().parseFromString(html,'text/html');
+ d.querySelectorAll('script,style,iframe,object,embed,link,meta,form').forEach(n=>n.remove());
+ d.querySelectorAll('img').forEach(i=>{if(!/^data:image\//.test(i.getAttribute('src')||''))i.remove()});
+ d.querySelectorAll('*').forEach(n=>{[...n.attributes].forEach(a=>{const k=a.name.toLowerCase();
+  if(k.startsWith('on')||k==='style'||(k==='href'&&/^\s*javascript:/i.test(a.value)))n.removeAttribute(a.name)})});
+ return d.body.innerHTML;
+}
+function cells(r,w,t){let s='';for(let i=0;i<w;i++)s+='<'+t+'>'+esc(r[i]??'')+'</'+t+'>';return s}
+async function parseFile(f){
+ const ext=f.name.split('.').pop().toLowerCase(), name=f.name.replace(/\.[^.]+$/,'');
+ if(ext==='doc')throw new Error('જૂની .doc ફાઈલ ચાલશે નહીં, Word માં "Save as .docx" કરીને મૂકો');
+ const buf=await f.arrayBuffer();
+ if(ext==='docx'){
+  const r=await mammoth.convertToHtml({arrayBuffer:buf},{convertImage:mammoth.images.imgElement(img=>img.read('base64').then(d=>({src:'data:'+img.contentType+';base64,'+d})))});
+  return {name,kind:'Word',html:clean(r.value)};
+ }
+ if(['xlsx','xls','csv'].includes(ext)){
+  const wb=XLSX.read(buf,{type:'array'});let h='';
+  wb.SheetNames.forEach(sn=>{
+   const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false,blankrows:false});
+   if(!rows.length)return;
+   let w=0;rows.forEach(r=>{for(let i=r.length-1;i>=0;i--){if(String(r[i]).trim()!==''){w=Math.max(w,i+1);break}}});
+   if(!w)return;
+   h+=(wb.SheetNames.length>1?'<h2>'+esc(sn)+'</h2>':'')+'<table><thead><tr>'+cells(rows[0],w,'th')+'</tr></thead><tbody>'+rows.slice(1).map(r=>'<tr>'+cells(r,w,'td')+'</tr>').join('')+'</tbody></table>';
+  });
+  return {name,kind:'Excel',html:h};
+ }
+ throw new Error('આ ફાઈલ પ્રકાર ચાલશે નહીં');
+}
+async function addFiles(list){
+ const m=$('m1');m.className='msg';m.textContent='ફાઈલ વાંચી રહ્યો છું...';const errs=[];
+ for(const f of list){try{S.files.push(await parseFile(f))}catch(e){errs.push(f.name+': '+(e.message||e))}}
+ m.textContent='';if(errs.length){m.className='msg err';m.textContent=errs.join(' | ')}
+ renderFiles();refresh();
+}
+function renderFiles(){
+ const ul=$('flist');ul.textContent='';
+ S.files.forEach((f,i)=>{
+  const li=document.createElement('li');const l=document.createElement('div');l.className='fn';
+  const t=document.createElement('span');t.className='tag';t.textContent=f.kind;l.append(t,document.createTextNode(f.name));
+  const b=document.createElement('button');b.className='btn ghost';b.type='button';b.textContent='કાઢી નાખો';
+  b.onclick=()=>{S.files.splice(i,1);renderFiles();refresh()};
+  li.append(l,b);ul.appendChild(li);
+ });
+}
+function lock(id,on){$(id).classList.toggle('locked',on)}
+function refresh(){const has=S.files.length>0;lock('s2',!has);lock('s3',!has);lock('s4',!has);if(has)schedulePreviews();else $('car').textContent=''}
+function contentNodes(){
+ const out=[];
+ S.files.forEach(f=>{
+  const d=new DOMParser().parseFromString(f.html,'text/html');
+  if(S.files.length>1){const h=document.createElement('h1');h.textContent=f.name;out.push(h)}
+  [...d.body.childNodes].forEach(n=>{
+   if(n.nodeType===3){if(n.textContent.trim()){const p=document.createElement('p');p.textContent=n.textContent;out.push(p)}}
+   else if(n.nodeType===1)out.push(document.importNode(n,true));
+  });
+ });
+ return out;
+}
+function newPage(host,cls,n){
+ const p=document.createElement('div');p.className='page '+cls;
+ p.innerHTML='<div class="body"></div><div class="foot"><span class="by">by Ravi M Pandya</span><span class="pn">'+n+'</span></div>';
+ host.appendChild(p);return p;
+}
+function paginate(nodes,cls,host,maxPages){
+ const pages=[];let page=null;
+ const body=()=>page.firstChild;
+ const over=()=>body().scrollHeight>body().clientHeight+1;
+ const next=()=>{if(maxPages&&pages.length>=maxPages)return false;page=newPage(host,cls,pages.length+1);pages.push(page);return true};
+ const carry=()=>{const b=body(),l=b.lastElementChild;if(l&&b.children.length>1&&/^H[1-4]$/.test(l.nodeName)){b.removeChild(l);return l}return null};
+ next();
+ outer:for(const node of nodes){
+  if(node.nodeName==='TABLE'){
+   const headTr=node.querySelector('thead tr');
+   const all=[...node.querySelectorAll('tr')];
+   const rows=all.filter(r=>r!==headTr);
+   const cols=Math.max(1,...all.map(r=>r.children.length));
+   const mk=()=>{const t=node.cloneNode(false);if(cols>7)t.classList.add('wide');
+    if(headTr){const th=document.createElement('thead');th.appendChild(headTr.cloneNode(true));t.appendChild(th)}
+    const tb=document.createElement('tbody');t.appendChild(tb);return [t,tb]};
+   let [t,tb]=mk();body().appendChild(t);
+   for(const r of rows){
+    tb.appendChild(r);
+    if(over()){
+     if(tb.children.length>1){tb.removeChild(r);if(!next())break outer;[t,tb]=mk();body().appendChild(t);tb.appendChild(r)}
+     else if(body().children.length>1){body().removeChild(t);const c=carry();if(!next())break outer;if(c)body().appendChild(c);[t,tb]=mk();body().appendChild(t);tb.appendChild(r)}
+    }
+   }
+  }else{
+   body().appendChild(node);
+   if(over()&&body().children.length>1){body().removeChild(node);const c=carry();if(!next())break outer;if(c)body().appendChild(c);body().appendChild(node)}
+  }
+ }
+ return pages;
+}
+</script>
+<script>
+const FAM=['Inter','Poppins','Playfair Display','Libre Baskerville','Cormorant Garamond','IBM Plex Mono','Noto Sans Gujarati','Noto Serif Gujarati','Dancing Script'];
+async function loadFonts(){
+ try{await Promise.all(FAM.flatMap(f=>[400,700].map(w=>document.fonts.load(w+' 16px "'+f+'"','Abc અઆ'))));await document.fonts.ready}catch(e){}
+}
+const tick=()=>new Promise(r=>setTimeout(r,20));
+let pt=null,ptoken=0;
+function stale(){S.blob=null;$('result').hidden=true;$('m4').textContent=''}
+function schedulePreviews(){clearTimeout(pt);$('m3').className='msg';$('m3').textContent='સ્ટાઇલ તૈયાર થાય છે...';pt=setTimeout(renderPreviews,350)}
+async function renderPreviews(){
+ const my=++ptoken;await loadFonts();if(my!==ptoken)return;
+ const car=$('car'),stage=$('stage');car.textContent='';
+ STYLES.forEach((s,i)=>{
+  stage.textContent='';
+  const pages=paginate(contentNodes(),'st'+(i+1),stage,1);
+  const clone=pages[0].cloneNode(true);stage.textContent='';
+  const opt=document.createElement('div');opt.className='opt'+(i===S.style?' sel':'');
+  const th=document.createElement('div');th.className='thumb';
+  const sc=document.createElement('div');sc.className='sc';sc.appendChild(clone);th.appendChild(sc);
+  const nm=document.createElement('div');nm.className='nm';nm.textContent=(i+1)+'. '+s[0];
+  const ds=document.createElement('div');ds.className='ds';ds.textContent=s[1];
+  const b=document.createElement('button');b.type='button';b.className='btn'+(i===S.style?'':' sec');
+  b.textContent=i===S.style?'પસંદ કરેલ':'આ સ્ટાઇલ પસંદ કરો';
+  b.onclick=()=>pick(i);
+  opt.append(th,nm,ds,b);car.appendChild(opt);
+ });
+ $('m3').textContent='હમણાં પસંદ: '+STYLES[S.style][0];
+}
+function pick(i){
+ S.style=i;stale();
+ [...$('car').children].forEach((o,k)=>{o.classList.toggle('sel',k===i);const b=o.querySelector('button');
+  b.className='btn'+(k===i?'':' sec');b.textContent=k===i?'પસંદ કરેલ':'આ સ્ટાઇલ પસંદ કરો'});
+ $('m3').textContent='હમણાં પસંદ: '+STYLES[i][0];
+}
+$('prev').onclick=()=>$('car').scrollBy({left:-270,behavior:'smooth'});
+$('next').onclick=()=>$('car').scrollBy({left:270,behavior:'smooth'});
+function onCover(file){
+ if(!file){S.cover=null;$('cprev').hidden=true;return}
+ const fr=new FileReader();
+ fr.onload=()=>{const im=new Image();im.onload=()=>{
+  const c=document.createElement('canvas');c.width=1190;c.height=1684;const x=c.getContext('2d');
+  const sc=Math.max(c.width/im.width,c.height/im.height),w=im.width*sc,h=im.height*sc;
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,(c.width-w)/2,(c.height-h)/2,w,h);
+  S.cover=c.toDataURL('image/jpeg',.92);$('cprev').src=S.cover;$('cprev').hidden=false;stale();
+ };im.src=fr.result};
+ fr.readAsDataURL(file);
+}
+$('f-cover').onchange=e=>onCover(e.target.files[0]);
+['f-title','f-writer','f-guide','f-aim'].forEach(id=>$(id).addEventListener('input',stale));
+const fin=$('fin'),drop=$('drop');
+fin.onchange=()=>{addFiles([...fin.files]);fin.value=''};
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{addFiles([...e.dataTransfer.files])});
+function infoPage(cls,v){
+ const row=(k,l,t)=>'<div class="irow '+k+'"><div class="ilabel">'+l+'</div><div class="ival">'+(t?esc(t):'—')+'</div></div>';
+ const p=document.createElement('div');p.className='page info '+cls;
+ p.innerHTML='<div class="ibody"><div class="ihead">પુસ્તકની માહિતી</div>'+row('t','શીર્ષક',v.t)+row('w','લેખક',v.w)+row('g','માર્ગદર્શક',v.g)+row('a','ઉદ્દેશ',v.a)+
+  '</div><div class="foot"><span class="by">by Ravi M Pandya</span><span class="pn"></span></div>';
+ return p;
+}
+function plainCover(cls,v){
+ const p=document.createElement('div');p.className='page cover nophoto '+cls;
+ const h=document.createElement('h1');h.textContent=v.t;const w=document.createElement('p');w.textContent=v.w;p.append(h,w);return p;
+}
+function whiteJpeg(){const c=document.createElement('canvas');c.width=60;c.height=85;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,60,85);return c.toDataURL('image/jpeg',.8)}
+async function cap(el){
+ const c=await html2canvas(el,{scale:1.6,backgroundColor:'#ffffff',logging:false,useCORS:true,width:794,height:1123,windowWidth:794,scrollX:0,scrollY:0});
+ return c.toDataURL('image/jpeg',.9);
+}
+async function build(){
+ const m=$('m4');m.className='msg';
+ const v={t:$('f-title').value.trim(),w:$('f-writer').value.trim(),g:$('f-guide').value.trim(),a:$('f-aim').value.trim()};
+ if(!v.t){m.className='msg err';m.textContent='પહેલા સ્ટેપ 2 માં શીર્ષક ભરો.';$('f-title').focus();return}
+ const ov=$('ov'),bar=$('ovb'),ovt=$('ovt');ov.classList.add('show');bar.style.width='2%';
+ const y=window.scrollY;window.scrollTo(0,0);$('mk').disabled=true;
+ try{
+  ovt.textContent='ફોન્ટ અને પેજ ગોઠવાય છે...';await loadFonts();await tick();
+  const cls='st'+(S.style+1),stage=$('stage');stage.textContent='';
+  const content=paginate(contentNodes(),cls,stage,0);
+  const info=infoPage(cls,v);stage.appendChild(info);
+  let cover=null;if(!S.cover){cover=plainCover(cls,v);stage.appendChild(cover)}
+  const {jsPDF}=window.jspdf;
+  const pdf=new jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+  const thumbs=[],white=whiteJpeg();let first=true;
+  const put=data=>{if(!first)pdf.addPage();first=false;if(data)pdf.addImage(data,'JPEG',0,0,210,297,undefined,'FAST');thumbs.push(data||white)};
+  const total=3+content.length;let done=0;
+  const step=async(t)=>{done++;bar.style.width=Math.round(done/total*100)+'%';ovt.textContent=t+' ('+done+'/'+total+')';await tick()};
+  put(S.cover||await cap(cover));await step('કવર પેજ');
+  put(await cap(info));await step('માહિતી પેજ');
+  put(null);await step('કોરું પેજ');
+  for(let i=0;i<content.length;i++){put(await cap(content[i]));await step('પેજ '+(i+1))}
+  stage.textContent='';
+  S.blob=pdf.output('blob');
+  S.name=(v.t.replace(/[^\p{L}\p{N}\p{M} ._-]/gu,'').trim()||'ebook')+'.pdf';
+  const th=$('thumbs');th.textContent='';
+  thumbs.forEach((d,i)=>{const im=document.createElement('img');im.src=d;im.alt='પેજ '+(i+1);im.onclick=()=>{$('lbi').src=d;$('lb').classList.add('show')};th.appendChild(im)});
+  $('result').hidden=false;m.className='msg ok';
+  m.textContent='બુક તૈયાર છે: કુલ '+thumbs.length+' પેજ. નીચે તપાસીને ડાઉનલોડ કરો.';
+ }catch(e){
+  console.error(e);$('stage').textContent='';m.className='msg err';m.textContent='PDF બનાવવામાં તકલીફ આવી: '+(e&&e.message?e.message:e);
+ }
+ ov.classList.remove('show');$('mk').disabled=false;window.scrollTo(0,y);
+}
+$('mk').onclick=build;
+$('lbx').onclick=()=>$('lb').classList.remove('show');
+$('lb').onclick=e=>{if(e.target.id==='lb')$('lb').classList.remove('show')};
+function saveBlob(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('dl').onclick=async()=>{
+ const m=$('m4');
+ if(!S.blob){m.className='msg err';m.textContent='પહેલા PDF બનાવો.';return}
+ try{saveBlob(S.blob,S.name);m.className='msg ok';m.textContent='ડાઉનલોડ શરૂ થયું.'}catch(e){m.className='msg err';m.textContent='ડાઉનલોડ થયું નહીં.'}
+};
+</script>
+</body>
+</html>
